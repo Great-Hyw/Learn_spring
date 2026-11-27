@@ -1,0 +1,51 @@
+# 测试专用配置：完全自包含，不依赖 env/*.env、数据库口令或 OSS 凭证，保证 `mvn test` 可离线重复执行。
+# 注意：test 资源会整体覆盖同名主配置之外，本文件按 profile=test 叠加到 application.yaml 之上。
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 仅为满足自动装配，单元测试不会真正建立连接（Druid 懒初始化）
+    url: jdbc:mysql://127.0.0.1:3306/user?useSSL=false&allowPublicKeyRetrieval=true
+    username: test
+    password: test
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  mvc:
+    problemdetails:
+      enabled: false
+
+jwt:
+  # 64 字节 0x41 的 Base64，仅用于测试
+  secret: QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQQ==
+  expire: 1800000
+  issuer: wei-demo
+
+oss:
+  endpoint: ""
+  bucket: ""
+  region: ""
+  access-key-id: ""
+  access-key-secret: ""
+  max-image-size: 8388608
+
+turnstile:
+  enabled: false
+  secret-key: ""
+  verify-url: https://challenges.cloudflare.com/turnstile/v0/siteverify
+
+cors:
+  allowed-origins: http://localhost:5173
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  mapper-locations: classpath:mapper/*.xml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

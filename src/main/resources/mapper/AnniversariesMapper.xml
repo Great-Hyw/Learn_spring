@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  纪念日 Mapper XML（表名 user.anneriversaries 为历史遗留拼写，不可更改）。
+
+  只有 PUT 的部分更新写在这里：字段多、每个字段独立可选，用 <set> + <if> 表达
+  「只更新请求体里真正传了的字段」。语句 id 必须与 Mapper 接口方法名一致，
+  且该接口方法不能带注解 SQL，避免注解与 XML 重复定义同一条语句。
+-->
+<mapper namespace="com.wei.mapper.AnniversariesMapper">
+
+    <!--
+      PUT /anniversaries/{id} 动态部分更新（docs/接口规范.md 3.4.4）。
+
+      规范要点：
+      1. 未传的字段保持数据库原值 —— null 一律跳过（请求体字段为 null 即「未传」）；
+      2. 「只传 bgImage」时只改 bg_image，标题/日期/类型/备注等其它列绝不能被清空；
+      3. updated_at 每次无条件刷新为 #{updatedAt}（Service 传 now）；
+      4. WHERE 必须同时限定 id 与 user_id，影响行数 0 即「不存在或不属于当前用户」，
+         Service 据此返回 404「纪念日不存在」。
+      `date`、`type` 是疑似关键字，统一加反引号，避免不同数据库方言下解析异常。
+    -->
+    <update id="updateAnniversary">
+        UPDATE user.anneriversaries
+        <set>
+            <if test="anniversary.title != null">title = #{anniversary.title},</if>
+            <if test="anniversary.date != null">`date` = #{anniversary.date},</if>
+            <if test="anniversary.type != null">`type` = #{anniversary.type},</if>
+            <if test="anniversary.icon != null">icon = #{anniversary.icon},</if>
+            <if test="anniversary.color != null">color = #{anniversary.color},</if>
+            <if test="anniversary.isYearly != null">is_yearly = #{anniversary.isYearly},</if>
+            <if test="anniversary.note != null">note = #{anniversary.note},</if>
+            <if test="anniversary.bgImage != null">bg_image = #{anniversary.bgImage},</if>
+            updated_at = #{updatedAt}
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+</mapper>

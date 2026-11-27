@@ -1,0 +1,13 @@
+# 构建产物
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# 真实环境变量文件（只提交 env/example.env）
+env/*.env
+!env/example.env
+
+# IDE / 日志
+.idea/
+*.iml
+.vscode/
+*.log
